@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://dho5i4e7epxgh"]
+
+[ext_resource type="Script" uid="uid://6ibpxscg31wn" path="res://forest_prop.gd" id="1_ngh36"]
+
+[node name="ForestProp" type="StaticBody2D" unique_id=75680804]
+collision_mask = 0
+script = ExtResource("1_ngh36")

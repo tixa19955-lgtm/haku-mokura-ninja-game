@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dgi3q2kqqyixf"]
+
+[ext_resource type="Script" uid="uid://bb24gq113y14e" path="res://environment_fx.gd" id="1_munaj"]
+
+[node name="EnvironmentFX" type="Node2D" unique_id=516562626]
+script = ExtResource("1_munaj")

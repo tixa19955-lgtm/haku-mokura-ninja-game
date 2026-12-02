@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://bhb21low52qbq"]
+
+[ext_resource type="Script" uid="uid://ic7nesar5cyi" path="res://coop_obstacle.gd" id="1_47ros"]
+
+[node name="CoopObstacle" type="Area2D" unique_id=1271146820]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_47ros")

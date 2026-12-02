@@ -1,0 +1,327 @@
+[gd_scene format=3 uid="uid://bpghuootieje4"]
+
+[sub_resource type="GDScript" id="GDScript_3mpm4"]
+script/source = "extends CharacterBody2D
+
+@export var is_boar_king: bool = false # false = обычный кабан, true = матерый вепрь
+
+enum State { ROOTING, CHARGE, STUNNED, FLEEING }
+var current_state: State = State.ROOTING
+
+var max_hp: int = 3
+var hp: int = 3
+var charge_speed: float = 260.0
+var flee_speed: float = 360.0
+
+var facing_dir: int = -1
+var walk_cycle: float = 0.0
+var root_timer: float = 0.0
+var charge_cooldown: float = 0.0
+var stun_timer: float = 0.0
+var flee_timer: float = 0.0
+var invuln_timer: float = 0.0
+
+var visuals: Node2D
+var body_poly: Polygon2D
+var head_poly: Polygon2D
+var tusk_poly: Polygon2D
+var eye_poly: Polygon2D
+var leg_fl: Line2D
+var leg_fr: Line2D
+var leg_bl: Line2D
+var leg_br: Line2D
+
+var hp_bar_bg: Polygon2D
+var hp_bar_fill: Polygon2D
+var dust_timer: float = 0.0
+
+func _ready() -> void:
+	add_to_group(\"enemies\")
+	add_to_group(\"boars\")
+
+	# Жёстко задаём 3-й слой (Enemies = bit 2 -> значение 4), чтобы меч и кунаи Хаку 100% попадали!
+	collision_layer = 4
+	collision_mask = 1
+
+	if is_boar_king:
+		max_hp = 8
+		hp = 8
+		charge_speed = 310.0
+		scale = Vector2(1.22, 1.22)
+	else:
+		max_hp = 3
+		hp = 3
+		charge_speed = 250.0
+		scale = Vector2(0.95, 0.95)
+	_setup_visuals()
+
+func _physics_process(delta: float) -> void:
+	if not is_on_floor():
+		velocity.y += get_gravity().y * delta
+
+	charge_cooldown -= delta
+	stun_timer -= delta
+	invuln_timer -= delta
+
+	var player = get_parent().get_node_or_null(\"Player\")
+	var diplomat = get_parent().get_node_or_null(\"Diplomat\")
+
+	match current_state:
+		State.ROOTING:
+			# Ковыряется носом в земле и не упирается в стены
+			velocity.x = move_toward(velocity.x, 0.0, 600.0 * delta)
+			root_timer += delta * 6.0
+			head_poly.position.y = -2.0 + sin(root_timer) * 3.5
+
+			var target = _detect_target(player, diplomat)
+			if target and charge_cooldown <= 0.0:
+				facing_dir = 1 if target.global_position.x > global_position.x else -1
+				current_state = State.CHARGE
+				_spawn_dust(5)
+
+		State.CHARGE:
+			head_poly.position.y = -4.0
+			velocity.x = facing_dir * charge_speed
+			dust_timer -= delta
+			if dust_timer <= 0.0:
+				dust_timer = 0.08
+				_spawn_dust(1)
+
+			# Если кабан на полном ходу врезался в бревно/стену — он оглушается и отскакивает!
+			if is_on_wall():
+				velocity.x = -facing_dir * 110.0
+				current_state = State.STUNNED
+				stun_timer = 0.9
+				charge_cooldown = 1.2
+				_spawn_dust(6)
+
+			# Проверка столкновения с игроком
+			if player and is_instance_valid(player):
+				var dist = global_position.distance_to(player.global_position)
+				if dist < (38.0 if is_boar_king else 30.0):
+					if player.has_method(\"take_damage\"):
+						player.take_damage(2 if is_boar_king else 1, facing_dir)
+					if is_boar_king:
+						player.velocity.y = -480.0
+						player.velocity.x = facing_dir * 260.0
+					current_state = State.STUNNED
+					stun_timer = 0.85
+					charge_cooldown = 1.4
+
+			var target = _detect_target(player, diplomat)
+			if target and sign(target.global_position.x - global_position.x) != facing_dir and abs(target.global_position.x - global_position.x) > 110.0:
+				current_state = State.STUNNED
+				stun_timer = 0.6
+
+		State.STUNNED:
+			velocity.x = move_toward(velocity.x, 0.0, 800.0 * delta)
+			if stun_timer <= 0.0:
+				current_state = State.ROOTING
+
+		State.FLEEING:
+			flee_timer -= delta
+			velocity.x = facing_dir * flee_speed
+			dust_timer -= delta
+			if dust_timer <= 0.0:
+				dust_timer = 0.06
+				_spawn_dust(2)
+			if flee_timer <= 0.0:
+				queue_free()
+				return
+
+	visuals.scale.x = lerp(visuals.scale.x, float(facing_dir), 14.0 * delta)
+	move_and_slide()
+	_animate_boar(delta)
+
+func _detect_target(player: Node2D, diplomat: Node2D) -> Node2D:
+	if diplomat and is_instance_valid(diplomat) and not diplomat.get(\"is_hidden\"):
+		if global_position.distance_to(diplomat.global_position) < 200.0:
+			return diplomat
+
+	if player and is_instance_valid(player):
+		if player.get(\"is_hidden\") == true:
+			return null
+
+		var dx = player.global_position.x - global_position.x
+		var dist = abs(dx)
+		var is_in_front = (sign(dx) == facing_dir)
+		var crouching = Input.is_action_pressed(\"crouch\")
+
+		# Если Хаку подкрадывается со спины (особенно в приседе) — кабан его НЕ видит до самого контакта!
+		var detect_range = 240.0 if is_in_front else (35.0 if crouching else 85.0)
+
+		if dist < detect_range and abs(player.global_position.y - global_position.y) < 70.0:
+			return player
+	return null
+
+# Получение урона от катаны, куная или ульты
+func take_damage(amount: int = 1, from_dir: int = 0) -> void:
+	if current_state == State.FLEEING or invuln_timer > 0.0:
+		return
+
+	invuln_timer = 0.18
+	hp -= amount
+	var knock = from_dir if from_dir != 0 else -facing_dir
+	_spawn_dust(6)
+	_update_hp_bar()
+
+	var flash = create_tween()
+	flash.tween_property(visuals, \"modulate\", Color(2.5, 2.5, 2.5), 0.05)
+	flash.tween_property(visuals, \"modulate\", Color.WHITE, 0.12)
+
+	if hp <= 0:
+		hp_bar_bg.visible = false
+		current_state = State.FLEEING
+		collision_layer = 0
+		facing_dir = knock if knock != 0 else 1
+		flee_timer = 2.5
+		velocity.y = -180.0
+		_spawn_squeal_effect()
+	else:
+		# После удара кабан разворачивается к обидчику
+		facing_dir = -knock if knock != 0 else facing_dir
+		current_state = State.STUNNED
+		stun_timer = 0.35
+		velocity = Vector2(knock * 150.0, -90.0)
+
+func execute_stealth_kill(from_dir: int) -> void:
+	take_damage(999, from_dir)
+
+func can_be_assassinated(_pos: Vector2) -> bool:
+	return current_state == State.ROOTING
+
+func _update_hp_bar() -> void:
+	if not hp_bar_bg:
+		return
+	hp_bar_bg.visible = true
+	var ratio = clamp(float(hp) / float(max_hp), 0.0, 1.0)
+	hp_bar_fill.scale.x = ratio
+
+func _spawn_squeal_effect() -> void:
+	var lbl = Label.new()
+	lbl.text = \"ВИИИ!\"
+	lbl.top_level = true
+	lbl.global_position = global_position + Vector2(-20, -40)
+	lbl.add_theme_color_override(\"font_color\", Color(1.0, 0.85, 0.4))
+	add_child(lbl)
+	var tw = create_tween()
+	tw.tween_property(lbl, \"global_position:y\", lbl.global_position.y - 30.0, 0.6)
+	tw.parallel().tween_property(lbl, \"modulate:a\", 0.0, 0.6)
+	tw.tween_callback(lbl.queue_free)
+
+func _spawn_dust(count: int) -> void:
+	for i in range(count):
+		var d = Polygon2D.new()
+		d.top_level = true
+		d.global_position = global_position + Vector2(randf_range(-10, 10), 10)
+		d.color = Color(0.6, 0.55, 0.45, 0.65)
+		d.polygon = PackedVector2Array([Vector2(-3, -3), Vector2(3, -2), Vector2(2, 3), Vector2(-3, 2)])
+		add_child(d)
+		var tw = create_tween()
+		tw.tween_property(d, \"global_position\", d.global_position + Vector2(-facing_dir * randf_range(20, 60), randf_range(-20, -5)), 0.3)
+		tw.parallel().tween_property(d, \"modulate:a\", 0.0, 0.3)
+		tw.tween_callback(d.queue_free)
+
+func _setup_visuals() -> void:
+	visuals = Node2D.new()
+	add_child(visuals)
+
+	var fur_col = Color(0.12, 0.09, 0.08) if is_boar_king else Color(0.22, 0.16, 0.13)
+	var fur_dark = Color(0.06, 0.05, 0.05)
+
+	leg_bl = Line2D.new()
+	leg_bl.width = 4.0
+	leg_bl.default_color = fur_dark
+	visuals.add_child(leg_bl)
+
+	leg_fl = Line2D.new()
+	leg_fl.width = 4.0
+	leg_fl.default_color = fur_dark
+	visuals.add_child(leg_fl)
+
+	body_poly = Polygon2D.new()
+	body_poly.color = fur_col
+	body_poly.polygon = PackedVector2Array([
+		Vector2(-18, -4), Vector2(-14, -12),
+		Vector2(-2, -15), Vector2(8, -13),
+		Vector2(14, -8), Vector2(12, 6),
+		Vector2(-14, 6), Vector2(-19, 1)
+	])
+	visuals.add_child(body_poly)
+
+	var tail = Line2D.new()
+	tail.width = 2.0
+	tail.default_color = fur_dark
+	tail.points = PackedVector2Array([Vector2(-18, -4), Vector2(-23, -8), Vector2(-21, -11)])
+	body_poly.add_child(tail)
+
+	head_poly = Polygon2D.new()
+	head_poly.color = fur_col
+	head_poly.position = Vector2(12, -2)
+	head_poly.polygon = PackedVector2Array([
+		Vector2(-4, -8), Vector2(6, -5),
+		Vector2(13, 0), Vector2(13, 5),
+		Vector2(4, 8), Vector2(-4, 6)
+	])
+	visuals.add_child(head_poly)
+
+	tusk_poly = Polygon2D.new()
+	tusk_poly.color = Color(0.95, 0.92, 0.85)
+	if is_boar_king:
+		tusk_poly.polygon = PackedVector2Array([Vector2(6, 4), Vector2(14, 2), Vector2(18, -7), Vector2(12, 0)])
+	else:
+		tusk_poly.polygon = PackedVector2Array([Vector2(7, 4), Vector2(12, 3), Vector2(14, -2), Vector2(10, 2)])
+	head_poly.add_child(tusk_poly)
+
+	eye_poly = Polygon2D.new()
+	eye_poly.color = Color(1.0, 0.25, 0.2) if is_boar_king else Color(0.9, 0.8, 0.5)
+	eye_poly.polygon = PackedVector2Array([Vector2(2, -4), Vector2(5, -4), Vector2(4, -2)])
+	head_poly.add_child(eye_poly)
+
+	leg_br = Line2D.new()
+	leg_br.width = 4.2
+	leg_br.default_color = fur_col
+	visuals.add_child(leg_br)
+
+	leg_fr = Line2D.new()
+	leg_fr.width = 4.2
+	leg_fr.default_color = fur_col
+	visuals.add_child(leg_fr)
+
+	# Полоска здоровья прямо над кабаном/вепрем (появляется при первом ударе)
+	hp_bar_bg = Polygon2D.new()
+	hp_bar_bg.position = Vector2(-16, -24)
+	hp_bar_bg.color = Color(0.05, 0.05, 0.06, 0.8)
+	hp_bar_bg.polygon = PackedVector2Array([Vector2(0, 0), Vector2(32, 0), Vector2(32, 4), Vector2(0, 4)])
+	hp_bar_bg.visible = false
+	add_child(hp_bar_bg)
+
+	hp_bar_fill = Polygon2D.new()
+	hp_bar_fill.color = Color(0.88, 0.22, 0.20) if is_boar_king else Color(0.92, 0.52, 0.18)
+	hp_bar_fill.polygon = PackedVector2Array([Vector2(0, 0), Vector2(32, 0), Vector2(32, 4), Vector2(0, 4)])
+	hp_bar_bg.add_child(hp_bar_fill)
+
+func _animate_boar(delta: float) -> void:
+	if abs(velocity.x) > 10.0:
+		walk_cycle += delta * 22.0
+		var s1 = sin(walk_cycle) * 7.0
+		var s2 = cos(walk_cycle) * 7.0
+		leg_fl.points = PackedVector2Array([Vector2(8, 4), Vector2(8 + s1, 13)])
+		leg_fr.points = PackedVector2Array([Vector2(6, 4), Vector2(6 - s1, 13)])
+		leg_bl.points = PackedVector2Array([Vector2(-10, 4), Vector2(-10 + s2, 13)])
+		leg_br.points = PackedVector2Array([Vector2(-12, 4), Vector2(-12 - s2, 13)])
+	else:
+		leg_fl.points = PackedVector2Array([Vector2(8, 4), Vector2(8, 13)])
+		leg_fr.points = PackedVector2Array([Vector2(6, 4), Vector2(6, 13)])
+		leg_bl.points = PackedVector2Array([Vector2(-10, 4), Vector2(-10, 13)])
+		leg_br.points = PackedVector2Array([Vector2(-12, 4), Vector2(-12, 13)])
+"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8vrlf"]
+
+[node name="Boar" type="CharacterBody2D" unique_id=1307321697]
+collision_layer = 4
+script = SubResource("GDScript_3mpm4")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2140944918]
+shape = SubResource("RectangleShape2D_8vrlf")

@@ -1,0 +1,40 @@
+[gd_scene format=3 uid="uid://cnepsw6slxlfu"]
+
+[ext_resource type="Script" uid="uid://bsdjuharp4kc2" path="res://player.gd" id="1_4flbx"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_1vivr"]
+radius = 12.0
+height = 44.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1vivr"]
+size = Vector2(38, 24)
+
+[node name="Player" type="CharacterBody2D" unique_id=1422095082]
+collision_layer = 2
+script = ExtResource("1_4flbx")
+
+[node name="Visuals" type="Node2D" parent="." unique_id=1389028871]
+
+[node name="ColorRect" type="Polygon2D" parent="Visuals" unique_id=1772124714]
+color = Color(0, 0.09803922, 0, 1)
+polygon = PackedVector2Array(-12, -22, 12, -22, 12, 22, -12, 22)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1163792727]
+shape = SubResource("CapsuleShape2D_1vivr")
+
+[node name="LedgeRayWall" type="RayCast2D" parent="." unique_id=459018003]
+position = Vector2(0, -10)
+target_position = Vector2(18, 0)
+
+[node name="LedgeRayTop" type="RayCast2D" parent="." unique_id=1797197709]
+position = Vector2(0, -26)
+target_position = Vector2(18, 0)
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1816661728]
+position_smoothing_enabled = true
+
+[node name="SwordHitbox" type="Area2D" parent="." unique_id=1688286562]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SwordHitbox" unique_id=1380852629]
+position = Vector2(24, -4)
+shape = SubResource("RectangleShape2D_1vivr")

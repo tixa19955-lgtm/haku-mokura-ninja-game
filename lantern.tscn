@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://b067afcqjytf8"]
+
+[ext_resource type="Script" uid="uid://ksjdisakmhkk" path="res://lantern.gd" id="1_kxgpu"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1vivr"]
+size = Vector2(16, 24)
+
+[node name="Lantern" type="Area2D" unique_id=1546399779]
+collision_layer = 15
+collision_mask = 3
+script = ExtResource("1_kxgpu")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1409730079]
+position = Vector2(0, 24)
+shape = SubResource("RectangleShape2D_1vivr")

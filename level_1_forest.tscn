@@ -1,0 +1,150 @@
+[gd_scene format=3 uid="uid://csdp80e5tr7so"]
+
+[ext_resource type="PackedScene" uid="uid://cnepsw6slxlfu" path="res://player.tscn" id="1_wc76d"]
+[ext_resource type="PackedScene" uid="uid://dgi3q2kqqyixf" path="res://environment_fx.tscn" id="2_26e55"]
+[ext_resource type="Script" uid="uid://dcxm64ukhmt28" path="res://cutscene_manager.gd" id="3_4nvob"]
+[ext_resource type="PackedScene" uid="uid://dp7xhenc0g0im" path="res://diplomat.tscn" id="4_vr0v3"]
+[ext_resource type="PackedScene" uid="uid://bpghuootieje4" path="res://boar.tscn" id="5_7vemg"]
+[ext_resource type="Script" uid="uid://bcol40208ss4u" path="res://level_1_director.gd" id="6_iurfn"]
+[ext_resource type="PackedScene" uid="uid://dho5i4e7epxgh" path="res://forest_prop.tscn" id="7_26e55"]
+[ext_resource type="PackedScene" uid="uid://bhb21low52qbq" path="res://coop_obstacle.tscn" id="8_4nvob"]
+[ext_resource type="PackedScene" uid="uid://c3170fbeue12g" path="res://enemy.tscn" id="9_vr0v3"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1vivr"]
+size = Vector2(4342.25, 45)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4nvob"]
+size = Vector2(4342.25, 45)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vr0v3"]
+size = Vector2(1833, 50)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lnbra"]
+size = Vector2(3545.5, 50)
+
+[node name="TestLevel" type="Node2D" unique_id=1659185506]
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1579935662]
+z_index = -10
+offset_left = -1184.0
+offset_top = -5063.0
+offset_right = 14919.0
+offset_bottom = 2065.0
+color = Color(0.007843138, 0, 0, 0.13725491)
+
+[node name="Floor" type="StaticBody2D" parent="." unique_id=2060886468]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor" unique_id=339492992]
+position = Vector2(2095.875, 650)
+shape = SubResource("RectangleShape2D_1vivr")
+
+[node name="ColorRect" type="ColorRect" parent="Floor" unique_id=1417781254]
+offset_left = -79.0
+offset_top = 628.0
+offset_right = 4267.0
+offset_bottom = 672.0
+color = Color(0, 0, 0, 1)
+
+[node name="Floor3" type="StaticBody2D" parent="." unique_id=1439843484]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor3" unique_id=339817129]
+position = Vector2(8620, 650)
+shape = SubResource("RectangleShape2D_4nvob")
+
+[node name="ColorRect" type="ColorRect" parent="Floor3" unique_id=935092218]
+offset_left = 6446.0
+offset_top = 627.0
+offset_right = 10792.0
+offset_bottom = 673.0
+color = Color(0, 0, 0, 1)
+
+[node name="Floor2" type="StaticBody2D" parent="." unique_id=286896865]
+position = Vector2(709, -167)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor2" unique_id=203811809]
+position = Vector2(4607.5, 816)
+shape = SubResource("RectangleShape2D_vr0v3")
+
+[node name="ColorRect" type="ColorRect" parent="Floor2" unique_id=1188665216]
+offset_left = 3690.0
+offset_top = 790.0
+offset_right = 5525.0
+offset_bottom = 842.0
+color = Color(0, 0, 0, 1)
+
+[node name="Floor4" type="StaticBody2D" parent="." unique_id=99327032]
+position = Vector2(709, -167)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor4" unique_id=1705571985]
+position = Vector2(12004, 816)
+shape = SubResource("RectangleShape2D_lnbra")
+
+[node name="ColorRect" type="ColorRect" parent="Floor4" unique_id=1882504753]
+offset_left = 10231.0
+offset_top = 791.0
+offset_right = 13780.0
+offset_bottom = 843.0
+color = Color(0, 0, 0, 1)
+
+[node name="Player" parent="." unique_id=1422095082 instance=ExtResource("1_wc76d")]
+position = Vector2(237, 592)
+
+[node name="EnvironmentFX" parent="." unique_id=516562626 instance=ExtResource("2_26e55")]
+
+[node name="CutsceneManager" type="Node" parent="." unique_id=905222645]
+script = ExtResource("3_4nvob")
+
+[node name="Diplomat" parent="." unique_id=316784846 instance=ExtResource("4_vr0v3")]
+position = Vector2(160, 595)
+
+[node name="Boar" parent="." unique_id=1307321697 instance=ExtResource("5_7vemg")]
+position = Vector2(2115, 587)
+
+[node name="Level1Director" type="Node2D" parent="." unique_id=1913003665]
+script = ExtResource("6_iurfn")
+
+[node name="ForestProp" parent="." unique_id=75680804 instance=ExtResource("7_26e55")]
+position = Vector2(1399, 626)
+
+[node name="ForestProp2" parent="." unique_id=2023176109 instance=ExtResource("7_26e55")]
+position = Vector2(2037, 626)
+prop_type = 2
+
+[node name="ForestProp3" parent="." unique_id=621975292 instance=ExtResource("7_26e55")]
+position = Vector2(2862, 628)
+prop_type = 3
+
+[node name="ForestProp4" parent="." unique_id=2100081407 instance=ExtResource("7_26e55")]
+position = Vector2(3113, 627)
+
+[node name="CoopObstacle" parent="." unique_id=1271146820 instance=ExtResource("8_4nvob")]
+position = Vector2(4399, 628)
+bridge_length = 140.0
+
+[node name="CoopObstacle2" parent="." unique_id=1862967477 instance=ExtResource("8_4nvob")]
+position = Vector2(3479, 626)
+type = 1
+
+[node name="Enemy" parent="." unique_id=1076192224 instance=ExtResource("9_vr0v3")]
+position = Vector2(3645, 563)
+enemy_type = 1
+
+[node name="Enemy2" parent="." unique_id=774144530 instance=ExtResource("9_vr0v3")]
+position = Vector2(4639, 583)
+enemy_type = 1
+
+[node name="Enemy3" parent="." unique_id=1734459200 instance=ExtResource("9_vr0v3")]
+position = Vector2(5573, 563)
+enemy_type = 1
+
+[node name="Enemy4" parent="." unique_id=30547472 instance=ExtResource("9_vr0v3")]
+position = Vector2(6526, 559)
+enemy_type = 1
+
+[node name="Enemy5" parent="." unique_id=726795216 instance=ExtResource("9_vr0v3")]
+position = Vector2(7996, 594)
+enemy_type = 2
+
+[node name="Enemy6" parent="." unique_id=1319420612 instance=ExtResource("9_vr0v3")]
+position = Vector2(8638, 563)
+enemy_type = 1

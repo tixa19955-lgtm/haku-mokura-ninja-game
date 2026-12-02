@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://djrvi7u6igspd"]
+
+[ext_resource type="Script" uid="uid://p0uvo1k61tpv" path="res://pagoda_roof.gd" id="1_qw7xk"]
+
+[node name="PagodaRoof" type="StaticBody2D" unique_id=1941090249]
+collision_mask = 0
+script = ExtResource("1_qw7xk")

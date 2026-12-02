@@ -1,0 +1,175 @@
+[gd_scene format=3 uid="uid://byihwv83gvj8"]
+
+[ext_resource type="PackedScene" uid="uid://cnepsw6slxlfu" path="res://player.tscn" id="1_gojnm"]
+[ext_resource type="PackedScene" uid="uid://c3170fbeue12g" path="res://enemy.tscn" id="2_1c2mv"]
+[ext_resource type="Script" uid="uid://c1hf24ojj1igh" path="res://hide_spot.gd" id="3_f7g2b"]
+[ext_resource type="PackedScene" uid="uid://dgi3q2kqqyixf" path="res://environment_fx.tscn" id="4_4ptq8"]
+[ext_resource type="PackedScene" uid="uid://djrvi7u6igspd" path="res://pagoda_roof.tscn" id="5_gbhdq"]
+[ext_resource type="PackedScene" uid="uid://b067afcqjytf8" path="res://lantern.tscn" id="6_y646j"]
+[ext_resource type="Script" uid="uid://dcxm64ukhmt28" path="res://cutscene_manager.gd" id="7_y646j"]
+[ext_resource type="PackedScene" uid="uid://dp7xhenc0g0im" path="res://diplomat.tscn" id="8_lnbra"]
+[ext_resource type="PackedScene" uid="uid://bpghuootieje4" path="res://boar.tscn" id="9_6emce"]
+[ext_resource type="Script" uid="uid://bcol40208ss4u" path="res://level_1_director.gd" id="10_lowby"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1vivr"]
+size = Vector2(5719.5, 45)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lnbra"]
+size = Vector2(1835, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_8vrlf"]
+size = Vector2(168, 81)
+
+[node name="TestLevel" type="Node2D" unique_id=1659185506]
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1579935662]
+z_index = -10
+offset_right = 5629.0
+offset_bottom = 676.0
+color = Color(0.007843138, 0, 0, 0.13725491)
+
+[node name="Floor" type="StaticBody2D" parent="." unique_id=2060886468]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor" unique_id=339492992]
+position = Vector2(2784.5, 650)
+shape = SubResource("RectangleShape2D_1vivr")
+
+[node name="ColorRect" type="ColorRect" parent="Floor" unique_id=1417781254]
+offset_left = -79.0
+offset_top = 628.0
+offset_right = 5647.0
+offset_bottom = 672.0
+color = Color(0, 0, 0, 1)
+
+[node name="Floor2" type="StaticBody2D" parent="." unique_id=286896865]
+position = Vector2(709, -167)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Floor2" unique_id=203811809]
+position = Vector2(841.5, 723)
+shape = SubResource("RectangleShape2D_lnbra")
+
+[node name="ColorRect" type="ColorRect" parent="Floor2" unique_id=1188665216]
+offset_left = -73.0
+offset_top = 717.0
+offset_right = 1761.0
+offset_bottom = 728.0
+color = Color(0, 0, 0, 1)
+
+[node name="Player" parent="." unique_id=1422095082 instance=ExtResource("1_gojnm")]
+position = Vector2(237, 592)
+
+[node name="Enemy" parent="." unique_id=1076192224 instance=ExtResource("2_1c2mv")]
+position = Vector2(1430, 527)
+
+[node name="Enemy2" parent="." unique_id=1878696584 instance=ExtResource("2_1c2mv")]
+position = Vector2(1019, 489)
+enemy_type = 1
+
+[node name="Enemy3" parent="." unique_id=1822643903 instance=ExtResource("2_1c2mv")]
+position = Vector2(1182, 502)
+enemy_type = 2
+
+[node name="Enemy4" parent="." unique_id=1584360115 instance=ExtResource("2_1c2mv")]
+position = Vector2(759, 529)
+enemy_type = 2
+
+[node name="Enemy5" parent="." unique_id=236708868 instance=ExtResource("2_1c2mv")]
+position = Vector2(3196, 510)
+
+[node name="Enemy6" parent="." unique_id=95142704 instance=ExtResource("2_1c2mv")]
+position = Vector2(2763, 448)
+enemy_type = 1
+
+[node name="Enemy7" parent="." unique_id=195603568 instance=ExtResource("2_1c2mv")]
+position = Vector2(2423, 508)
+enemy_type = 2
+
+[node name="Enemy8" parent="." unique_id=1900950538 instance=ExtResource("2_1c2mv")]
+position = Vector2(3828, 474)
+enemy_type = 1
+
+[node name="HideSpot" type="Area2D" parent="." unique_id=674662621]
+collision_mask = 3
+script = ExtResource("3_f7g2b")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HideSpot" unique_id=1935617096]
+position = Vector2(3751, 585)
+shape = SubResource("RectangleShape2D_8vrlf")
+
+[node name="ColorRect" type="ColorRect" parent="HideSpot" unique_id=404372844]
+offset_left = 3663.0
+offset_top = 548.0
+offset_right = 3841.0
+offset_bottom = 628.0
+color = Color(0.28235295, 0.28235295, 0.28235295, 0.47058824)
+
+[node name="HideSpot2" type="Area2D" parent="." unique_id=1849307498]
+collision_mask = 3
+script = ExtResource("3_f7g2b")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HideSpot2" unique_id=378034201]
+position = Vector2(2770, 585)
+shape = SubResource("RectangleShape2D_8vrlf")
+
+[node name="ColorRect" type="ColorRect" parent="HideSpot2" unique_id=674841317]
+offset_left = 2684.0
+offset_top = 550.0
+offset_right = 2860.0
+offset_bottom = 630.0
+color = Color(0.28235295, 0.28235295, 0.28235295, 0.5176471)
+
+[node name="HideSpot3" type="Area2D" parent="." unique_id=1346152883]
+collision_mask = 3
+script = ExtResource("3_f7g2b")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HideSpot3" unique_id=1259260649]
+position = Vector2(1342, 511)
+shape = SubResource("RectangleShape2D_8vrlf")
+
+[node name="ColorRect" type="ColorRect" parent="HideSpot3" unique_id=540951956]
+offset_left = 1258.0
+offset_top = 471.0
+offset_right = 1427.0
+offset_bottom = 551.0
+color = Color(0.23921569, 0.24705882, 0.2509804, 0.47058824)
+
+[node name="EnvironmentFX" parent="." unique_id=516562626 instance=ExtResource("4_4ptq8")]
+
+[node name="PagodaRoof" parent="." unique_id=1941090249 instance=ExtResource("5_gbhdq")]
+position = Vector2(1341, 466)
+
+[node name="PagodaRoof2" parent="." unique_id=15866652 instance=ExtResource("5_gbhdq")]
+position = Vector2(3753, 532)
+
+[node name="PagodaRoof3" parent="." unique_id=1940251416 instance=ExtResource("5_gbhdq")]
+position = Vector2(2769, 537)
+
+[node name="Lantern" parent="." unique_id=1546399779 instance=ExtResource("6_y646j")]
+position = Vector2(1464, 468)
+
+[node name="Lantern2" parent="." unique_id=1767258003 instance=ExtResource("6_y646j")]
+position = Vector2(2644, 537)
+
+[node name="Lantern3" parent="." unique_id=1424512637 instance=ExtResource("6_y646j")]
+position = Vector2(2895, 541)
+
+[node name="Lantern4" parent="." unique_id=1666964706 instance=ExtResource("6_y646j")]
+position = Vector2(3881, 535)
+
+[node name="Lantern5" parent="." unique_id=1123459843 instance=ExtResource("6_y646j")]
+position = Vector2(3627, 534)
+
+[node name="Lantern6" parent="." unique_id=1297925116 instance=ExtResource("6_y646j")]
+position = Vector2(1217, 468)
+
+[node name="CutsceneManager" type="Node" parent="." unique_id=905222645]
+script = ExtResource("7_y646j")
+
+[node name="Diplomat" parent="." unique_id=316784846 instance=ExtResource("8_lnbra")]
+position = Vector2(160, 595)
+
+[node name="Boar" parent="." unique_id=1307321697 instance=ExtResource("9_6emce")]
+position = Vector2(2053, 441)
+
+[node name="Level1Director" type="Node2D" parent="." unique_id=1913003665]
+script = ExtResource("10_lowby")

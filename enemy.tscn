@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://c3170fbeue12g"]
+
+[ext_resource type="Script" uid="uid://dklgjrnxgqyya" path="res://enemy.gd" id="1_7k104"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_1vivr"]
+radius = 12.0
+height = 44.0
+
+[node name="Enemy" type="CharacterBody2D" unique_id=1076192224]
+script = ExtResource("1_7k104")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1246288442]
+shape = SubResource("CapsuleShape2D_1vivr")

@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://dp7xhenc0g0im"]
+
+[ext_resource type="Script" uid="uid://jbn3vy5q8027" path="res://diplomat.gd" id="1_7juoo"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_1vivr"]
+radius = 12.0
+height = 42.0
+
+[node name="Diplomat" type="CharacterBody2D" unique_id=316784846]
+collision_layer = 8
+script = ExtResource("1_7juoo")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1067515290]
+shape = SubResource("CapsuleShape2D_1vivr")
